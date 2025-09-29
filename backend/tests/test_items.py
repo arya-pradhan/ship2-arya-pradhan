@@ -38,3 +38,21 @@ async def test_items_reject_empty_text() -> None:
         assert r.status_code in (400, 422)
 
 
+@pytest.mark.asyncio
+async def test_items_reject_too_long_text() -> None:
+    async with AsyncClient(app=app, base_url="http://test") as client:
+        long_text = "a" * 201  # 201 characters, exceeds max of 200
+        r = await client.post("/items", json={"text": long_text})
+        assert r.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_items_accept_max_length_text() -> None:
+    async with AsyncClient(app=app, base_url="http://test") as client:
+        max_text = "a" * 200  # Exactly 200 characters
+        r = await client.post("/items", json={"text": max_text})
+        assert r.status_code == 201
+        item = r.json()
+        assert item["text"] == max_text
+
+
