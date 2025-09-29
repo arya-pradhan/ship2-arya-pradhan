@@ -9,7 +9,7 @@ router = APIRouter()
 
 
 class ItemCreate(BaseModel):
-    text: str = Field(min_length=1)
+    text: str = Field(min_length=1, max_length=200)
 
 
 class Item(BaseModel):
